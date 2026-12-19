@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092b3b">
+<title>HOME SUPPLY · AI Camera Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#071923;--panel:#102d3a;--panel2:#173b49;--blue:#168eaa;--orange:#ff9e50;--txt:#eff8fb;--muted:#a9c1ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#16475a 0,transparent 42%),linear-gradient(145deg,#071923,#0b2632);font:15px system-ui,"Noto Sans Khmer",sans-serif;color:var(--txt)}
+main{max-width:980px;margin:auto;padding:18px 14px 40px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{font-weight:850;letter-spacing:.8px;font-size:20px}.brand span{color:#53c5d8}.sub{font-size:12px;color:var(--muted);margin-top:3px}.pill{border:1px solid #2a6272;border-radius:99px;padding:6px 10px;color:#9ee9f4;font-size:11px}
+.stage{position:relative;background:#02090d;border:1px solid #245064;border-radius:22px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center;box-shadow:0 18px 50px #0006}
+video{width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(1)}canvas#photo{display:none;width:100%;height:100%;object-fit:contain}.empty{padding:22px;text-align:center;color:var(--muted);max-width:440px}.empty .big{font-size:42px;margin-bottom:8px}.grid{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(90deg,transparent 33.1%,#ffffff55 33.3%,transparent 33.6%,transparent 66.4%,#ffffff55 66.7%,transparent 67%),linear-gradient(0deg,transparent 33.1%,#ffffff55 33.3%,transparent 33.6%,transparent 66.4%,#ffffff55 66.7%,transparent 67%)}
+.focus{position:absolute;width:54px;height:54px;border:2px solid #ffdf77;border-radius:50%;display:none;transform:translate(-50%,-50%);pointer-events:none}
+.toolbar,.panel{background:#102d3a;border:1px solid #214858;border-radius:18px;padding:13px;margin-top:13px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.row.between{justify-content:space-between}.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;color:#effaff;background:#1a5365;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#087f9c,#20a6b4);color:white}.btn.orange{background:#e9873e;color:#1b1b1b}.btn.ghost{background:#193947;border:1px solid #315a68}.btn:disabled{opacity:.45}.btn:active{transform:scale(.98)}select{background:#193947;color:white;border:1px solid #315a68;padding:10px;border-radius:10px;max-width:100%}
+.status{font-size:12px;color:#b7d0d8;margin-top:9px;line-height:1.6}.status.error{color:#ffb39e}.status.good{color:#9de6ba}.section{font-weight:750;margin-bottom:12px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.control{background:#153542;border-radius:12px;padding:10px}.control label{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#c6dbe1;margin-bottom:8px}.control input{width:100%;accent-color:#30b5c7}.control output{color:#fff;font-variant-numeric:tabular-nums}.small{font-size:11px;color:var(--muted)}.capture{display:flex;justify-content:center;gap:10px;align-items:center}.shutter{width:66px;height:66px;border-radius:50%;border:5px solid #b8e8ef;background:#f8fbfc;box-shadow:0 0 0 5px #ffffff20;cursor:pointer}.shutter:disabled{opacity:.35}.note{font-size:12px;color:#b6cbd2;line-height:1.7}.foot{margin-top:14px;text-align:center;color:#7899a5;font-size:11px}
+@media(min-width:760px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{aspect-ratio:16/10}.toolbar{padding:16px}}
+</style>
+</head>
+<body><main>
+<header class="head"><div><div class="brand">HOME <span>SUPPLY</span></div><div class="sub">PROFESSIONAL AI CAMERA STUDIO</div></div><div class="pill">CAMERA · STUDIO</div></header>
+<section class="stage" id="stage">
+ <video id="video" autoplay playsinline muted></video><canvas id="photo"></canvas><div class="grid" id="grid"></div><div class="focus" id="focus"></div>
+ <div class="empty" id="empty"><div class="big">📷</div><b>HOME SUPPLY Camera Studio</b><p class="note">ចុច “Start Camera” ដើម្បីបើកកាមេរ៉ា។ Chrome នឹងសួរសុំសិទ្ធិ Camera ម្តងទៀត ប្រសិនបើមិនទាន់អនុញ្ញាតសម្រាប់ Website នេះ។</p><button class="btn primary" id="start">Start Camera</button></div>
+</section>
+<div class="toolbar">
+ <div class="row between">
+  <div class="row"><button class="btn primary" id="switch">⇄ Switch</button><button class="btn ghost" id="flip">Mirror: Off</button><button class="btn ghost" id="gridBtn">Grid: Off</button></div>
+  <div class="row"><label class="small">Timer</label><select id="timer"><option value="0">Off</option><option value="3">3 sec</option><option value="5">5 sec</option><option value="10">10 sec</option></select></div>
+ </div>
+ <div class="row" style="margin-top:10px"><label class="small">Zoom</label><input id="zoom" type="range" min="1" max="3" step=".1" value="1" style="flex:1;accent-color:#30b5c7"><span id="zoomVal" class="small">1.0×</span><button class="btn ghost" id="torch">Flash: Off</button></div>
+ <div class="capture" style="margin-top:14px"><button class="btn ghost" id="retake" disabled>Retake</button><button class="shutter" id="capture" aria-label="Take photo" disabled></button><button class="btn orange" id="download" disabled>Save photo</button></div>
+ <div class="status" id="status">Camera មិនទាន់បើកទេ។ សូមចុច Start Camera។</div>
+</div>
+<section class="panel">
+ <div class="row between"><div class="section">Live Photo Adjustments</div><button class="btn ghost" id="reset">Reset</button></div>
+ <div class="controls">
+  <div class="control"><label>Brightness <output id="brightnessV">100%</output></label><input id="brightness" type="range" min="50" max="160" value="100"></div>
+  <div class="control"><label>Contrast <output id="contrastV">100%</output></label><input id="contrast" type="range" min="50" max="160" value="100"></div>
+  <div class="control"><label>Color / Saturation <output id="saturationV">100%</output></label><input id="saturation" type="range" min="0" max="180" value="100"></div>
+  <div class="control"><label>Warmth <output id="warmthV">0</output></label><input id="warmth" type="range" min="-40" max="40" value="0"></div>
+  <div class="control"><label>Highlights <output id="highlightsV">0</output></label><input id="highlights" type="range" min="-40" max="40" value="0"></div>
+  <div class="control"><label>Shadows <output id="shadowsV">0</output></label><input id="shadows" type="range" min="-40" max="40" value="0"></div>
+  <div class="control"><label>Exposure <output id="exposureV">0</output></label><input id="exposure" type="range" min="-30" max="30" value="0"></div>
+  <div class="control"><label>AI Lighting (approx.) <output id="lightingV">Off</output></label><input id="lighting" type="range" min="0" max="30" value="0"></div>
+ </div>
+ <div class="row" style="margin-top:12px"><button class="btn primary" id="auto">Auto Color</button><button class="btn ghost" id="focusBtn">Focus: Tap screen</button></div>
+ <p class="note">ការកែពន្លឺ និងពណ៌បង្ហាញលើ Live Preview ហើយត្រូវបានអនុវត្តទៅលើរូបថតដែលថត។ “AI Lighting” នៅទីនេះជាការកែពន្លឺបែប Auto មិនមែន AI cloud enhancement ពិតប្រាកដទេ។ Flash/Zoom អាស្រ័យលើការគាំទ្ររបស់ទូរស័ព្ទ និង Chrome។</p>
+</section>
+<section class="panel"><div class="section">Camera Access Help</div><p class="note">សម្រាប់ Camera API ត្រូវបើកតាម HTTPS website ឬ localhost។ ការបើកឯកសារ .html ដោយផ្ទាល់ពី File Manager (file://) អាចធ្វើឱ្យ Camera មិនដំណើរការ។ Chrome មិនអាចអនុញ្ញាត Camera ដោយស្វ័យប្រវត្តិជំនួសអ្នកបានទេ—អ្នកត្រូវចុច Allow ម្តង។</p><button class="btn ghost" id="help">Check Camera Support</button></section>
+<div class="foot">HOME SUPPLY · Camera Studio · Runs locally in your browser</div>
+</main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const video=$('video'), photo=$('photo'), ctx=photo.getContext('2d',{willReadFrequently:true});
+let stream=null, facing='environment', mirror=false, captured=false, track=null, caps={};
+const ids=['brightness','contrast','saturation','warmth','highlights','shadows','exposure','lighting'];
+const defaults={brightness:100,contrast:100,saturation:100,warmth:0,highlights:0,shadows:0,exposure:0,lighting:0};
+const val=id=>Number($(id).value);
+function setStatus(msg,type=''){ $('status').textContent=msg;$('status').className='status '+type; }
+function filters(){let b=val('brightness')+val('exposure')+val('lighting');let c=val('contrast')+val('highlights')*.35;return `brightness(${b}%) contrast(${c}%) saturate(${val('saturation')}%) sepia(${Math.max(0,val('warmth'))/150}) hue-rotate(${Math.min(0,val('warmth'))}deg)`;}
+function update(){ids.forEach(id=>$(id+'V').textContent=val(id)+(id==='brightness'||id==='contrast'||id==='saturation'?'%':id==='lighting'?(val(id)?' On':' Off'):''));video.style.filter=filters();if(mirror)video.style.transform='scaleX(-1)';else video.style.transform='';}
+ids.forEach(id=>$(id).addEventListener('input',update));update();
+async function startCamera(){
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('Camera API មិនអាចប្រើបានក្នុងរបៀបបើកនេះទេ។ សូមបើកតាម HTTPS website ក្នុង Chrome មិនមែន File Manager Preview។','error');return;}
+  if(!window.isSecureContext && location.hostname!=='localhost'){setStatus('ត្រូវការ HTTPS។ អាសយដ្ឋានបច្ចុប្បន្នមិនមែន Secure Context ទេ។ សូមដាក់ឯកសារលើ HTTPS website។','error');return;}
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  setStatus('កំពុងស្នើសុំសិទ្ធិ Camera…');
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}});
+  video.srcObject=stream;await video.play();track=stream.getVideoTracks()[0];caps=track.getCapabilities?track.getCapabilities():{};
+  $('empty').style.display='none';video.style.display='block';photo.style.display='none';captured=false;
+  $('capture').disabled=false;$('retake').disabled=true;$('download').disabled=true;
+  $('zoom').max=caps.zoom?Math.min(5,caps.zoom.max):3;$('zoom').min=caps.zoom?caps.zoom.min:1;$('zoom').value=caps.zoom?caps.zoom.min:1;
+  $('torch').disabled=!caps.torch;$('torch').textContent=caps.torch?'Flash: Off':'Flash: N/A';
+  setStatus('Camera បានបើករួចរាល់។ កែពន្លឺ/ពណ៌ រួចចុចថត។','good');
+ }catch(e){let msg=e.name==='NotAllowedError'?'Chrome មិនទាន់ផ្តល់សិទ្ធិ Camera សម្រាប់ Website នេះទេ។ ចុចរូបសោ/Settings របស់ Chrome ហើយ Allow Camera។':e.name==='NotFoundError'?'រកមិនឃើញ Camera។':e.name==='NotReadableError'?'Camera កំពុងប្រើដោយ App ផ្សេង។ សូមបិទ App នោះហើយសាកម្ដងទៀត.':(e.message||e.name);setStatus('មិនអាចបើក Camera៖ '+msg,'error');}
+}
+$('start').onclick=startCamera;
+$('switch').onclick=()=>{facing=facing==='environment'?'user':'environment';if(stream)startCamera();};
+$('flip').onclick=()=>{mirror=!mirror;$('flip').textContent='Mirror: '+(mirror?'On':'Off');update();};
+$('gridBtn').onclick=()=>{let on=$('grid').style.display!=='block';$('grid').style.display=on?'block':'none';$('gridBtn').textContent='Grid: '+(on?'On':'Off');};
+$('zoom').oninput=async()=>{let z=val('zoom');$('zoomVal').textContent=z.toFixed(1)+'×';if(track&&caps.zoom){try{await track.applyConstraints({advanced:[{zoom:z}]});}catch(e){}}else video.style.transform=(mirror?'scaleX(-':'scale(')+z+')';};
+$('torch').onclick=async()=>{if(!track||!caps.torch)return;let on=$('torch').dataset.on!=='1';try{await track.applyConstraints({advanced:[{torch:on}]});$('torch').dataset.on=on?'1':'0';$('torch').textContent='Flash: '+(on?'On':'Off');}catch(e){setStatus('Flash មិនអាចប្រើបានលើ Camera នេះ។','error');}};
+function drawCapture(){let w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;photo.width=w;photo.height=h;ctx.save();if(mirror){ctx.translate(w,0);ctx.scale(-1,1);}ctx.filter=filters();ctx.drawImage(video,0,0,w,h);ctx.restore();ctx.filter='none';
+ // subtle pixel-based highlights/shadows adjustment
+ let hi=val('highlights'),sh=val('shadows'),d=ctx.getImageData(0,0,w,h),a=d.data;
+ for(let i=0;i<a.length;i+=4){let l=(a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722)/255;let adj=(sh*(1-l)*.45-hi*l*.35);for(let k=0;k<3;k++)a[i+k]=Math.max(0,Math.min(255,a[i+k]+adj));}
+ ctx.putImageData(d,0,0);
+}
+$('capture').onclick=()=>{let t=val('timer');$('capture').disabled=true;if(t){let n=t;setStatus('ថតក្នុង '+n+' វិនាទី…');let iv=setInterval(()=>{n--;if(n>0)setStatus('ថតក្នុង '+n+' វិនាទី…');else{clearInterval(iv);finishCapture();}},1000);}else finishCapture();};
+function finishCapture(){drawCapture();video.style.display='none';photo.style.display='block';$('retake').disabled=false;$('download').disabled=false;$('capture').disabled=false;captured=true;setStatus('ថតរូបបានជោគជ័យ។ ចុច Save photo ដើម្បីរក្សាទុក។','good');}
+$('retake').onclick=()=>{photo.style.display='none';video.style.display='block';$('download').disabled=true;$('retake').disabled=true;captured=false;};
+$('download').onclick=()=>{if(!captured)return;let a=document.createElement('a');a.download='HOME-SUPPLY-'+new Date().toISOString().replace(/[:.]/g,'-')+'.jpg';a.href=photo.toDataURL('image/jpeg',.94);a.click();};
+$('reset').onclick=()=>{ids.forEach(id=>$(id).value=defaults[id]);update();};
+$('auto').onclick=()=>{$('brightness').value=108;$('contrast').value=108;$('saturation').value=112;$('warmth').value=5;$('lighting').value=12;update();};
+$('focusBtn').onclick=()=>setStatus('ប៉ះលើរូបភាព Live Preview ដើម្បីបង្ហាញចំណុច Focus (ការផ្តោតពិត អាស្រ័យលើ Camera)។');
+$('stage').addEventListener('click',e=>{if(video.style.display!=='block')return;let r=$('stage').getBoundingClientRect(),f=$('focus');f.style.left=(e.clientX-r.left)+'px';f.style.top=(e.clientY-r.top)+'px';f.style.display='block';if(track&&caps.focusMode){track.applyConstraints({advanced:[{focusMode:'single-shot'}]}).catch(()=>{});}setTimeout(()=>f.style.display='none',1000);});
+$('help').onclick=()=>{setStatus('Secure context: '+(window.isSecureContext?'Yes':'No')+' · getUserMedia: '+(!!navigator.mediaDevices?.getUserMedia)+' · URL: '+location.protocol+' · Chrome camera permission ត្រូវអនុញ្ញាតសម្រាប់ domain នេះ។',window.isSecureContext?'good':'error');};
+if(location.protocol==='file:')setStatus('អ្នកកំពុងបើកឯកសារផ្ទាល់ពី File Manager (file://)។ សូមដាក់លើ HTTPS website ដើម្បីប្រើ Camera បានទៀងទាត់។','error');
+})();
+</script></body></html>
